@@ -1,0 +1,214 @@
+package __PACKAGE__;
+
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import com.startapp.sdk.ads.banner.Banner;
+import com.startapp.sdk.adsbase.Ad;
+import com.startapp.sdk.adsbase.StartAppAd;
+import com.startapp.sdk.adsbase.StartAppSDK;
+import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
+import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
+import com.startapp.sdk.adsbase.adlisteners.VideoListener;
+import com.startapp.sdk.adsbase.model.AdMode;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
+@CapacitorPlugin(name = "StartIoAds")
+public class StartIoAdsPlugin extends Plugin {
+    private boolean initialized = false;
+    private boolean initializing = false;
+    private Banner bannerView = null;
+
+    @PluginMethod
+    public void initialize(PluginCall call) {
+        final String appId = call.getString("appId", "").trim();
+        final boolean testAds = call.getBoolean("testAds", true);
+        if (appId.isEmpty()) {
+            call.reject("Start.io App ID is missing. Set it in startio.json.");
+            return;
+        }
+        if (initialized) {
+            call.resolve();
+            return;
+        }
+        if (initializing) {
+            call.reject("Start.io SDK is still initializing. Try again shortly.");
+            return;
+        }
+
+        initializing = true;
+        getActivity().runOnUiThread(() -> {
+            try {
+                StartAppSDK.setTestAdsEnabled(testAds);
+                StartAppSDK.initParams(getActivity(), appId)
+                    .setReturnAdsEnabled(false)
+                    .setCallback(() -> {
+                        initialized = true;
+                        initializing = false;
+                        call.resolve();
+                    })
+                    .init();
+            } catch (Exception e) {
+                initializing = false;
+                call.reject("Start.io initialization failed: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void showBanner(PluginCall call) {
+        if (!initialized) {
+            call.reject("Start.io SDK is not initialized.");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (bannerView == null) {
+                    bannerView = new Banner(getActivity());
+                    bannerView.setBackgroundColor(Color.TRANSPARENT);
+                    FrameLayout content = getActivity().findViewById(android.R.id.content);
+                    FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+                    );
+                    content.addView(bannerView, params);
+                    bannerView.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                                          oldLeft, oldTop, oldRight, oldBottom) -> {
+                        int h = Math.max(0, v.getHeight());
+                        JSObject detail = new JSObject();
+                        detail.put("height", h);
+                        getBridge().triggerWindowJSEvent("gamebridge:banner", detail.toString());
+                    });
+                }
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Could not show Start.io banner: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void hideBanner(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (bannerView != null) {
+                    ViewGroup parent = (ViewGroup) bannerView.getParent();
+                    if (parent != null) parent.removeView(bannerView);
+                    bannerView = null;
+                }
+                JSObject detail = new JSObject();
+                detail.put("height", 0);
+                getBridge().triggerWindowJSEvent("gamebridge:banner", detail.toString());
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Could not hide Start.io banner: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void showInterstitial(PluginCall call) {
+        if (!initialized) {
+            call.resolve();
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            StartAppAd ad = new StartAppAd(getActivity());
+            AtomicBoolean finished = new AtomicBoolean(false);
+            Runnable finish = () -> {
+                if (finished.compareAndSet(false, true)) call.resolve();
+            };
+            try {
+                ad.loadAd(new AdEventListener() {
+                    @Override
+                    public void onReceiveAd(Ad receivedAd) {
+                        getActivity().runOnUiThread(() -> {
+                            try {
+                                ad.showAd(new AdDisplayListener() {
+                                    @Override public void adHidden(Ad shownAd) { finish.run(); }
+                                    @Override public void adDisplayed(Ad shownAd) { }
+                                    @Override public void adClicked(Ad shownAd) { }
+                                    @Override public void adNotDisplayed(Ad shownAd) { finish.run(); }
+                                });
+                            } catch (Exception e) {
+                                finish.run();
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onFailedToReceiveAd(Ad failedAd) {
+                        finish.run();
+                    }
+                });
+            } catch (Exception e) {
+                finish.run();
+            }
+        });
+    }
+
+    @PluginMethod
+    public void showRewarded(PluginCall call) {
+        if (!initialized) {
+            JSObject result = new JSObject();
+            result.put("earned", false);
+            call.resolve(result);
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            StartAppAd ad = new StartAppAd(getActivity());
+            AtomicBoolean earned = new AtomicBoolean(false);
+            AtomicBoolean finished = new AtomicBoolean(false);
+            Runnable finish = () -> {
+                if (finished.compareAndSet(false, true)) {
+                    JSObject result = new JSObject();
+                    result.put("earned", earned.get());
+                    call.resolve(result);
+                }
+            };
+            try {
+                ad.loadAd(AdMode.REWARDED_VIDEO, new AdEventListener() {
+                    @Override
+                    public void onReceiveAd(Ad receivedAd) {
+                        getActivity().runOnUiThread(() -> {
+                            try {
+                                ad.setVideoListener(new VideoListener() {
+                                    @Override
+                                    public void onVideoCompleted() {
+                                        earned.set(true);
+                                    }
+                                });
+                                ad.showAd(new AdDisplayListener() {
+                                    @Override public void adHidden(Ad shownAd) { finish.run(); }
+                                    @Override public void adDisplayed(Ad shownAd) { }
+                                    @Override public void adClicked(Ad shownAd) { }
+                                    @Override public void adNotDisplayed(Ad shownAd) { finish.run(); }
+                                });
+                            } catch (Exception e) {
+                                finish.run();
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onFailedToReceiveAd(Ad failedAd) {
+                        finish.run();
+                    }
+                });
+            } catch (Exception e) {
+                finish.run();
+            }
+        });
+    }
+}
