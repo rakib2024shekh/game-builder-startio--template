@@ -1,0 +1,14 @@
+{
+  "appId": "205489527",
+  "testAds": true,
+  "adsEnabled": true,
+  "bannerEnabled": true,
+  "interstitialEnabled": true,
+  "rewardedEnabled": true,
+  "interstitialEvery": 3,
+  "interstitialMinGapSec": 90,
+  "firstInterstitialLevel": 3,
+  "mixedAudience": false,
+  "childDirected": false,
+  "configUrl": ""
+}
