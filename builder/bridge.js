@@ -46,9 +46,14 @@
         return response.json();
       })
       .then(function (remote) {
-        ['adsEnabled','bannerEnabled','interstitialEnabled','rewardedEnabled',
-          'interstitialEvery','interstitialMinGapSec','firstInterstitialLevel'].forEach(function (key) {
-          if (remote[key] !== undefined) config[key] = remote[key];
+        ['adsEnabled','bannerEnabled','interstitialEnabled','rewardedEnabled'].forEach(function (key) {
+          if (typeof remote[key] === 'boolean') config[key] = remote[key];
+        });
+        var numericLimits = { interstitialEvery: [1, 50], interstitialMinGapSec: [0, 86400], firstInterstitialLevel: [1, 100000] };
+        Object.keys(numericLimits).forEach(function (key) {
+          var value = Number(remote[key]);
+          var limits = numericLimits[key];
+          if (remote[key] !== undefined && Number.isFinite(value) && value >= limits[0] && value <= limits[1]) config[key] = value;
         });
         if (!config.adsEnabled || !config.bannerEnabled) window.GameBridge.hideBanner();
       })
