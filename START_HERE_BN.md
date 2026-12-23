@@ -35,7 +35,7 @@ Root-এর `startio.json` edit করো:
 প্রতিটি push/PR-এ workflow একটি temporary sample ZIP দিয়ে:
 - JavaScript GameBridge test চালায়।
 - ZIP extract করে Capacitor Android project বানায়।
-- Native Start.io plugin-সহ Android debug APK compile করে।
+- Native Start.io plugin compile করে এবং temporary test key দিয়ে debug APK, signed release APK ও AAB build করে।
 
 এই smoke test তোমার `game/`-এর ZIP পরিবর্তন করে না। সবুজ হলে template pipeline-এর static sample build পাস করেছে; তোমার আসল গেমের release build এখনও আলাদা করে চালাতে হবে।
 
