@@ -18,6 +18,14 @@
   };
   var bannerRequested = false;
 
+  // Native Android emits this event when the banner view is measured.
+  // Keep the game layout's CSS reservation in sync with the real banner height.
+  window.addEventListener('gamebridge:banner', function (event) {
+    var detail = event && event.detail ? event.detail : {};
+    var height = Math.max(0, Number(detail.height) || 0);
+    document.documentElement.style.setProperty('--ad-h', height + 'px');
+  });
+
   function setAdH(height) {
     var h = Math.max(0, Number(height) || 0);
     document.documentElement.style.setProperty('--ad-h', h + 'px');
