@@ -11,7 +11,7 @@ const win = {
   __GB_CFG: {
     appId: '205489527', privacyUrl: 'https://example.com/privacy', testAds: true, adsEnabled: true,
     bannerEnabled: true, interstitialEnabled: true, rewardedEnabled: true,
-    interstitialEvery: 3, interstitialMinGapSec: 90, firstInterstitialLevel: 3
+    interstitialEvery: 3, interstitialMinGapSec: 90, firstInterstitialLevel: 3, configUrl: 'https://example.com/game-config.json'
   },
   StartIoAds: {
     initialize: async (options) => { calls.push(['initialize', options]); },
@@ -37,11 +37,16 @@ const context = {
   Number,
   Math,
   Date,
-  fetch: async () => { throw new Error('Unexpected remote config fetch'); }
+  fetch: async () => ({ ok: true, json: async () => ({ interstitialEvery: 999, interstitialMinGapSec: 60, firstInterstitialLevel: 5, adsEnabled: 'false' }) })
 };
 vm.runInNewContext(source, context, { filename: 'bridge.js' });
 
 assert.ok(win.GameBridge, 'native GameBridge should be installed');
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.equal(win.GameBridge.config.interstitialEvery, 3, 'out-of-range remote frequency must be ignored');
+assert.equal(win.GameBridge.config.interstitialMinGapSec, 60, 'valid remote numeric setting must be accepted');
+assert.equal(win.GameBridge.config.firstInterstitialLevel, 5, 'valid remote level setting must be accepted');
+assert.equal(win.GameBridge.config.adsEnabled, true, 'non-boolean remote switches must be ignored');
 await win.GameBridge.showBanner();
   (listeners['gamebridge:banner'] || []).forEach((callback) => callback({ detail: { height: 56 } }));
   assert.ok(calls.some((c) => c[0] === 'style' && c[1] === '--ad-h' && c[2] === '56px'),
