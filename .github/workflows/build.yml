@@ -89,7 +89,7 @@ jobs:
             echo "::error::Put exactly one AI Studio ZIP in game/. Found: $count"
             exit 1
           fi
-          node -e "JSON.parse(require('fs').readFileSync('app.json','utf8')); JSON.parse(require('fs').readFileSync('startio.json','utf8'));"
+          node -e "JSON.parse(require('fs').readFileSync('app.json','utf8')); const a=JSON.parse(require('fs').readFileSync('startio.json','utf8')); if(String(a.appId)==='205489527') throw new Error('Replace the demo Start.io App ID with the App ID created for this game before release.');"
       - name: Generate Android project
         run: node builder/prepare.mjs
       - name: Prepare release signing key
