@@ -53,7 +53,7 @@
         Object.keys(numericLimits).forEach(function (key) {
           var value = Number(remote[key]);
           var limits = numericLimits[key];
-          if (remote[key] !== undefined && Number.isFinite(value) && value >= limits[0] && value <= limits[1]) config[key] = value;
+          if (remote[key] !== undefined && remote[key] !== null && remote[key] !== '' && Number.isFinite(value) && value >= limits[0] && value <= limits[1]) config[key] = value;
         });
         if (!config.adsEnabled || !config.bannerEnabled) window.GameBridge.hideBanner();
       })
