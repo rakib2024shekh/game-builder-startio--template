@@ -16,7 +16,7 @@ ZIP-এর ভিতরে `index.html` অথবা `package.json` থাকত
 ## ৩. App settings
 Root-এর `app.json` edit করো:
 - `appName`: Android-এ দেখা যাবে এমন নাম।
-- `packageId`: যেমন `com.example.mygame`; lowercase reverse-domain ID।
+- `packageId`: নিজের domain/brand namespace দিয়ে lowercase reverse-domain ID তৈরি করো (যেমন `com.mybrand.mygame` শুধু format example; সরাসরি কপি করবে না)। `example` বা template placeholder ব্যবহার করবে না।
 - `versionCode`: প্রথমবার 1; প্রতিটি Play Store update-এ বাড়াতে হবে।
 - `versionName`: যেমন `1.0.0`।
 - `backgroundColor`: splash/background-এর hex color।
@@ -41,13 +41,16 @@ Root-এর `startio.json` edit করো:
 
 Release-এর আগে `app.json`-এ নিজের appName, unique packageId, versionCode এবং public HTTPS privacyUrl বসাতে হবে। AI Studio গেমের Settings/About screen-এ Privacy Policy button রাখবে; button click করলে `window.GameBridge.openPrivacyPolicy()` ডাকবে। Template placeholder package ID, demo Start.io App ID বা privacy URL ছাড়া release build বন্ধ করবে। Google Play প্রতিটি অ্যাপের জন্য Privacy Policy link এবং সঠিক Data Safety disclosure চায়।
 
-## ৬. আসল APK + AAB তৈরি
+## ৬. Android version ও Google Play
+Capacitor 9 Android template API 37 compile/target এবং API 26 minimum ব্যবহার করে। Google Play-এর 31 August 2026 থেকে নতুন app ও update-এর target API 36 বা বেশি হতে হবে; API 37 এই শর্ত পূরণ করে। Android 8.0 (API 26) বা নতুন ডিভাইস চলবে।
+
+## ৭. আসল APK + AAB তৈরি
 1. GitHub repository → **Actions**।
 2. **Template CI and Android Build** workflow নির্বাচন করো।
 3. **Run workflow** চাপো।
 4. সবুজ হলে run-এর **Summary → Artifacts** থেকে `app-release-apk` ও `app-release-aab` নামাও।
 
-## ৭. Signing key খুব গুরুত্বপূর্ণ
+## ৮. Signing key খুব গুরুত্বপূর্ণ
 - প্রথম release build-এ workflow একটি signing key তৈরি করে এবং `signing-key-backup` artifact দেয়।
 - Artifact-এ `keystore-base64.txt`, `keystore-password.txt`, `key-alias.txt` থাকবে। নিরাপদে ডাউনলোড করে backup রাখবে।
 - পরের release build-এর আগে **Settings → Secrets and variables → Actions**-এ চারটি Repository secret যোগ করবে:
@@ -58,7 +61,7 @@ Release-এর আগে `app.json`-এ নিজের appName, unique packageI
 - Secret যোগ না করলে পরের build-এ নতুন key তৈরি হবে; সেই APK/AAB দিয়ে আগের app update করা যাবে না।
 - Signing key বা password কখনো repository code-এ commit করবে না। Repository private রাখবে।
 
-## ৮. পরের গেম বা update
+## ৯. পরের গেম বা update
 - একই app update: আগের repository, একই packageId, একই signing key; `versionCode` বাড়াও।
 - সম্পূর্ণ নতুন app: template থেকে নতুন private repository, নতুন packageId এবং Start.io portal-এ নতুন App ID নাও।
 - `game/`-এ আগের ZIP delete করে নতুন ZIP দাও; একটির বেশি ZIP রাখবে না।
