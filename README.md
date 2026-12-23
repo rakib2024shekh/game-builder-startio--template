@@ -55,6 +55,7 @@
 
 ## Start.io integration কীভাবে কাজ করে
 
+- `builder/extract-game-zip.py` ZIP path traversal, symlink ও ZIP bomb সীমা যাচাই করে; `builder/test-extract-game-zip.py` এগুলো regression-test করে।
 - `builder/prepare.mjs` AI Studio ZIP extract/build করে `app/www` তৈরি করে।
 - `builder/startio-adapter.js` Capacitor native plugin bridge করে।
 - `builder/StartIoAdsPlugin.java.template` Android-এর Start.io SDK method implement করে।
