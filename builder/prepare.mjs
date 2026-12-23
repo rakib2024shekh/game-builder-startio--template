@@ -1,7 +1,7 @@
 // Builds the web game and creates a Capacitor Android project with the native Start.io SDK.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execSync, execFileSync } from 'node:child_process';
 
 const sh = (cmd, cwd = '.') => {
   console.log('$ ' + cmd);
@@ -11,7 +11,12 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\u
 const app = readJson('app.json');
 const ads = readJson('startio.json');
 
-if (!app.appName || !app.packageId) throw new Error('app.json needs appName and packageId.');
+if (typeof app.appName !== 'string' || !app.appName.trim() || !app.packageId) throw new Error('app.json needs a non-empty appName and packageId.');
+if (!Number.isInteger(Number(app.versionCode)) || Number(app.versionCode) < 1) throw new Error('app.json versionCode must be a positive integer.');
+if (String(ads.appId || '').trim() === '205489527' && ads.testAds === false) {
+  throw new Error('The Start.io demo App ID 205489527 cannot be used with testAds:false. Add your own App ID before production.');
+}
+if (!/^\d+$/.test(String(ads.appId || '').trim())) throw new Error('startio.json appId must be the numeric App ID from your Start.io developer portal.');
 if (!/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}$/.test(app.packageId)) {
   throw new Error('Invalid packageId. Use lowercase reverse-domain format, e.g. com.example.mygame');
 }
@@ -27,8 +32,12 @@ if (!ads.appId) throw new Error('Add your Start.io App ID to startio.json. The d
 const zips = fs.readdirSync('game').filter((name) => name.toLowerCase().endsWith('.zip'));
 if (zips.length > 1) throw new Error('Keep only one game ZIP inside the game folder. Delete old ZIP files first.');
 if (zips.length === 1) {
+  const zipPath = path.join('game', zips[0]);
+  const entries = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  const unsafe = entries.find((entry) => entry.startsWith('/') || /^[A-Za-z]:/.test(entry) || entry.replace(/\\/g, '/').split('/').includes('..'));
+  if (unsafe) throw new Error('Unsafe path found inside game ZIP: ' + unsafe);
   fs.rmSync('game_unzipped', { recursive: true, force: true });
-  sh(`unzip -q -o "game/${zips[0]}" -d game_unzipped`);
+  execFileSync('unzip', ['-q', '-o', zipPath, '-d', 'game_unzipped'], { stdio: 'inherit' });
 }
 let gameDir = zips.length ? 'game_unzipped' : 'game';
 for (let depth = 0; depth < 4; depth++) {
@@ -48,10 +57,21 @@ if (!fs.existsSync(path.join(gameDir, 'package.json')) && !fs.existsSync(path.jo
 // 2. Build the web game.
 let webDir = gameDir;
 if (fs.existsSync(path.join(gameDir, 'package.json'))) {
+  const gamePackage = readJson(path.join(gameDir, 'package.json'));
   sh(fs.existsSync(path.join(gameDir, 'package-lock.json'))
-    ? 'npm ci --legacy-peer-deps || npm install --legacy-peer-deps'
-    : 'npm install --legacy-peer-deps', gameDir);
-  sh('npx vite build --base ./ || npm run build', gameDir);
+    ? 'npm ci --legacy-peer-deps --no-audit --no-fund'
+    : 'npm install --legacy-peer-deps --no-audit --no-fund', gameDir);
+  const hasVite = !!((gamePackage.dependencies && gamePackage.dependencies.vite) ||
+    (gamePackage.devDependencies && gamePackage.devDependencies.vite));
+  if (hasVite && gamePackage.scripts && gamePackage.scripts.build) {
+    sh('npm run build -- --base ./', gameDir);
+  } else if (hasVite) {
+    sh('npx --no-install vite build --base ./', gameDir);
+  } else if (gamePackage.scripts && gamePackage.scripts.build) {
+    sh('npm run build', gameDir);
+  } else {
+    throw new Error('package.json must include Vite or a build script. Add Vite to dependencies or provide a build command.');
+  }
   webDir = ['dist', 'build', 'out']
     .map((folder) => path.join(gameDir, folder))
     .find((folder) => fs.existsSync(path.join(folder, 'index.html')));
@@ -148,8 +168,11 @@ fs.writeFileSync('app/www/gamebridge.js',
 
 const indexFile = 'app/www/index.html';
 let html = fs.readFileSync(indexFile, 'utf8');
-html = html.replace(/<head([^>]*)>/i,
-  '<head$1>\n<script src="./startio-adapter.js"></script>\n<script src="./gamebridge.js"></script>');
+if (!/<head(?:\\s|>)/i.test(html)) throw new Error('The game index.html must contain a <head> element for the Android bridge scripts.');
+if (!html.includes('startio-adapter.js')) {
+  html = html.replace(/<head([^>]*)>/i,
+    '<head$1>\\n<script src="./startio-adapter.js"></script>\\n<script src="./gamebridge.js"></script>');
+}
 html = html.replace(/(src|href)="\/(?!\/)/g, '$1="./');
 fs.writeFileSync(indexFile, html);
 
@@ -162,9 +185,12 @@ if (external.length) {
 const gradleFile = path.join(androidApp, 'build.gradle');
 if (!fs.existsSync(gradleFile)) throw new Error('Expected app/android/app/build.gradle was not generated.');
 let gradle = fs.readFileSync(gradleFile, 'utf8');
-if (!gradle.includes('com.startapp:inapp-sdk')) {
-  gradle = gradle.replace(/dependencies\s*\{/, (match) =>
-    match + "\n    implementation 'com.startapp:inapp-sdk:5.5.2'"
+if (!gradle.includes('dependencies')) throw new Error('Could not find dependencies block in generated Android app/build.gradle.');
+if (/com\\.startapp:inapp-sdk/.test(gradle)) {
+  gradle = gradle.replace(/com\\.startapp:inapp-sdk:[^'"]+/, 'com.startapp:inapp-sdk:5.5.2');
+} else {
+  gradle = gradle.replace(/dependencies\\s*\\{/, (match) =>
+    match + "\\n    implementation 'com.startapp:inapp-sdk:5.5.2'"
   );
 }
 gradle = gradle
@@ -175,8 +201,8 @@ if (!gradle.includes('signingConfigs {')) {
 `signingConfigs {
         release {
             storeFile file(System.getenv("KEYSTORE_FILE") ?: "release.jks")
-            storePassword System.getenv("KEY_PASSWORD")
-            keyAlias "upload"
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: System.getenv("KEY_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS") ?: "upload"
             keyPassword System.getenv("KEY_PASSWORD")
         }
     }
@@ -190,9 +216,16 @@ fs.writeFileSync(gradleFile, gradle);
 // Add Start.io's Android 12+ advertising ID permission; no ad-unit IDs are used by this SDK.
 const manifestFile = path.join(androidApp, 'src/main/AndroidManifest.xml');
 let manifest = fs.readFileSync(manifestFile, 'utf8');
-if (!manifest.includes('android.permission.AD_ID')) {
-  manifest = manifest.replace(/<manifest([^>]*)>/,
-    '<manifest$1>\n    <uses-permission android:name="android.permission.AD_ID" />');
+const requiredPermissions = [
+  'android.permission.INTERNET',
+  'android.permission.ACCESS_NETWORK_STATE',
+  'android.permission.AD_ID'
+];
+for (const permission of requiredPermissions) {
+  if (!manifest.includes(permission)) {
+    manifest = manifest.replace(/<manifest([^>]*)>/,
+      '<manifest$1>\\n    <uses-permission android:name="' + permission + '" />');
+  }
 }
 fs.writeFileSync(manifestFile, manifest);
 
