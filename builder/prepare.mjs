@@ -102,14 +102,14 @@ const packageJson = {
   private: true,
   version: '1.0.0',
   dependencies: {
-    '@capacitor/core': '^9.1.0',
-    '@capacitor/android': '^9.1.0',
-    '@capacitor/app': '^9.0.2'
+    '@capacitor/core': '9.1.0',
+    '@capacitor/android': '9.1.0',
+    '@capacitor/app': '9.0.3'
   },
   devDependencies: {
-    '@capacitor/cli': '^9.1.0',
-    '@capacitor/assets': '^4.0.0',
-    'esbuild': '^0.25.5'
+    '@capacitor/cli': '9.1.0',
+    '@capacitor/assets': '4.0.0',
+    'esbuild': '0.25.12'
   }
 };
 fs.writeFileSync('app/package.json', JSON.stringify(packageJson, null, 2));
@@ -120,7 +120,8 @@ fs.writeFileSync('app/capacitor.config.json', JSON.stringify({
   loggingBehavior: 'production',
   android: { backgroundColor: app.backgroundColor || '#0E1330' }
 }, null, 2));
-sh('npm install', 'app');
+sh('npm install --no-audit --no-fund', 'app');
+sh('npm audit --omit=dev --audit-level=high', 'app');
 fs.copyFileSync('builder/startio-adapter.js', 'app/startio-adapter.js');
 sh('npx esbuild startio-adapter.js --bundle --format=iife --outfile=www/startio-adapter.js', 'app');
 
