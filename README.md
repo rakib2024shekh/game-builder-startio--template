@@ -12,7 +12,7 @@
 4. **Add file → Upload files** চাপো এবং Google AI Studio থেকে পাওয়া ZIP ফাইলটি এখানে আপলোড করো। ZIP extract করবে না। `game` ফোল্ডারে একটিমাত্র গেম ZIP রাখবে।
 5. Root-এর `app.json` খুলে Edit করো:
    - `appName`: ফোনে দেখা যাবে এমন অ্যাপের নাম।
-   - `packageId`: যেমন `com.yourname.mygame`। ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও dot ব্যবহার করো। Play Store-এ প্রথমবার প্রকাশের পর এটি বদলাবে না।
+   - `packageId`: নিজের নিয়ন্ত্রণে থাকা domain/brand namespace দিয়ে lowercase reverse-domain ID তৈরি করো (যেমন `com.mybrand.mygame`—এটি শুধু format example, সরাসরি কপি করবে না)। `example` বা template placeholder ব্যবহার করা যাবে না। Play Store-এ প্রথমবার প্রকাশের পর packageId বদলাবে না।
    - `versionCode`: প্রথম build `1`; প্রতিটি আপডেটে 1 করে বাড়াও।
    - `versionName`: যেমন `1.0.0`।
    - `backgroundColor`: splash background-এর hex color।
@@ -71,6 +71,10 @@
 - **Rewarded Video:** `showRewarded()` true হবে কেবল Start.io `onVideoCompleted()` callback এলে। শুধু ad load/open হলেই reward দেওয়া হবে না।
 - **Privacy Policy:** গেমের Settings/About screen-এ একটি Privacy Policy item রাখবে এবং click করলে `window.GameBridge.openPrivacyPolicy()` ডাকবে। Browser preview mock-এ একই URL নতুন tab-এ খোলার ব্যবস্থা রাখতে হবে।
 
+## Android version / Google Play target API
+
+Capacitor 9 Android template Android API 37 compile/target এবং API 26 minimum ব্যবহার করে। Google Play-এর 31 August 2026 থেকে নতুন app ও update-এর জন্য API 36 বা তার বেশি target প্রয়োজন; API 37 সেই শর্ত পূরণ করে। Android 8.0 (API 26) বা নতুন ডিভাইস support করবে। Release-এর আগে generated `app/android/variables.gradle`-এ এই মানগুলো যাচাই করো।
+
 ## Audience / policy সতর্কতা
 
 Start.io-এর অফিসিয়াল নির্দেশনা অনুযায়ী Google Play-তে শিশুদের জন্য প্রধানত তৈরি অ্যাপে Start.io Services ব্যবহার করা যাবে না। এই template child-directed বা mixed-audience app release-এর জন্য age-gating/per-user child-directed handling তৈরি করে না; `childDirected: true` বা `mixedAudience: true` দিলে build থেমে যাবে। শিশুদের জন্য অ্যাপ হলে উপযুক্ত child-directed ad provider বেছে নাও এবং Google Play Families Policy মানো।
@@ -83,7 +87,7 @@ Start.io SDK consent/disclosure prompt দেখাতে পারে। Privac
 |---|---|
 | `No game found` | `game` ফোল্ডারে একটি AI Studio ZIP আছে কি না; ZIP extract করবে না। |
 | `Keep only one game ZIP` | পুরোনো ZIP delete করে শুধু নতুন ZIP রাখো। |
-| `Invalid packageId` | `com.example.mygame`-এর মতো lowercase reverse-domain ID দাও। |
+| `Invalid packageId` | নিজের namespace-এ lowercase reverse-domain ID দাও; `com.example...` ব্যবহার করবে না। |
 | `Start.io App ID is missing` | `startio.json`-এ `appId` পূরণ করো। |
 | `Start.io SDK is not initialized` | Gradle build log, SDK initialization ও App ID পরীক্ষা করো। |
 | Ads not showing / no fill | ইন্টারনেট, App ID, test mode, consent এবং Start.io portal status পরীক্ষা করো। সব ad request-এ ad পাওয়া নিশ্চিত নয়। |
