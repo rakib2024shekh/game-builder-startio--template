@@ -12,7 +12,7 @@ const app = readJson('app.json');
 const ads = readJson('startio.json');
 
 if (typeof app.appName !== 'string' || !app.appName.trim() || !app.packageId) throw new Error('app.json needs a non-empty appName and packageId.');
-if (!Number.isInteger(Number(app.versionCode)) || Number(app.versionCode) < 1) throw new Error('app.json versionCode must be a positive integer.');
+if (!/^[1-9]\\d*$/.test(String(app.versionCode)) || Number(app.versionCode) > 2100000000) throw new Error('app.json versionCode must be a whole number from 1 to 2100000000 (Google Play maximum).');
 if (app.versionName && !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$/.test(app.versionName)) throw new Error('app.json versionName may contain only letters, numbers, dot, underscore, plus and hyphen (max 32 characters).');
 if (app.backgroundColor && !/^#[0-9A-Fa-f]{6}$/.test(app.backgroundColor)) throw new Error('app.json backgroundColor must be a six-digit hex color such as #0E1330.');
 if (String(ads.appId || '').trim() === '205489527' && ads.testAds === false) {
@@ -101,12 +101,12 @@ const packageJson = {
   private: true,
   version: '1.0.0',
   dependencies: {
-    '@capacitor/core': '9.1.0',
-    '@capacitor/android': '9.1.0',
+    '@capacitor/core': '9.2.0',
+    '@capacitor/android': '9.2.0',
     '@capacitor/app': '9.0.3'
   },
   devDependencies: {
-    '@capacitor/cli': '9.1.0',
+    '@capacitor/cli': '9.2.0',
     '@capacitor/assets': '4.0.0',
     'esbuild': '0.25.12'
   }
