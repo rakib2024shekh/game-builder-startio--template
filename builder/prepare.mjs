@@ -13,6 +13,8 @@ const ads = readJson('startio.json');
 
 if (typeof app.appName !== 'string' || !app.appName.trim() || !app.packageId) throw new Error('app.json needs a non-empty appName and packageId.');
 if (!Number.isInteger(Number(app.versionCode)) || Number(app.versionCode) < 1) throw new Error('app.json versionCode must be a positive integer.');
+if (app.versionName && !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$/.test(app.versionName)) throw new Error('app.json versionName may contain only letters, numbers, dot, underscore, plus and hyphen (max 32 characters).');
+if (app.backgroundColor && !/^#[0-9A-Fa-f]{6}$/.test(app.backgroundColor)) throw new Error('app.json backgroundColor must be a six-digit hex color such as #0E1330.');
 if (String(ads.appId || '').trim() === '205489527' && ads.testAds === false) {
   throw new Error('The Start.io demo App ID 205489527 cannot be used with testAds:false. Add your own App ID before production.');
 }
