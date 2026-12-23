@@ -1,8 +1,7 @@
-/* GameBridge for Android (Capacitor + Start.io). Browser preview uses the game's own mock bridge. */
+/* Native Android GameBridge backed by Capacitor + Start.io. */
 (function () {
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-
   var Ads = window.StartIoAds;
   var App = window.NativeApp;
   var CFG = window.__GB_CFG || {};
@@ -13,94 +12,86 @@
     bannerEnabled: CFG.bannerEnabled !== false,
     interstitialEnabled: CFG.interstitialEnabled !== false,
     rewardedEnabled: CFG.rewardedEnabled !== false,
-    interstitialEvery: Number(CFG.interstitialEvery) || 3,
-    interstitialMinGapSec: Number(CFG.interstitialMinGapSec) || 90,
-    firstInterstitialLevel: Number(CFG.firstInterstitialLevel) || 3
+    interstitialEvery: Math.max(1, Number(CFG.interstitialEvery) || 3),
+    interstitialMinGapSec: Math.max(0, Number(CFG.interstitialMinGapSec) || 90),
+    firstInterstitialLevel: Math.max(1, Number(CFG.firstInterstitialLevel) || 3)
   };
   var bannerRequested = false;
 
-  function setAdH(h) {
-    h = Math.max(0, Number(h) || 0);
+  function setAdH(height) {
+    var h = Math.max(0, Number(height) || 0);
     document.documentElement.style.setProperty('--ad-h', h + 'px');
     window.dispatchEvent(new CustomEvent('gamebridge:banner', { detail: { height: h } }));
   }
 
-  var init = Ads.initialize({
-    appId: CFG.appId,
-    testAds: CFG.testAds !== false
-  }).then(function () {
-    console.log('[GameBridge] Start.io SDK initialized');
-    return true;
-  }).catch(function (e) {
-    console.error('[GameBridge] Start.io initialization failed', e);
-    return false;
-  });
+  var init = Ads.initialize({ appId: CFG.appId, testAds: CFG.testAds !== false })
+    .then(function () { console.log('[GameBridge] Start.io SDK initialized'); return true; })
+    .catch(function (error) {
+      console.error('[GameBridge] Start.io initialization failed', error);
+      return false;
+    });
 
-  // Optional remote frequency/master switch. No URL means fully local settings.
   if (CFG.configUrl) {
     fetch(CFG.configUrl + (CFG.configUrl.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('Config HTTP ' + r.status); return r.json(); })
-      .then(function (j) {
+      .then(function (response) {
+        if (!response.ok) throw new Error('Config HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function (remote) {
         ['adsEnabled','bannerEnabled','interstitialEnabled','rewardedEnabled',
-         'interstitialEvery','interstitialMinGapSec','firstInterstitialLevel'].forEach(function (k) {
-          if (j[k] !== undefined) config[k] = j[k];
+          'interstitialEvery','interstitialMinGapSec','firstInterstitialLevel'].forEach(function (key) {
+          if (remote[key] !== undefined) config[key] = remote[key];
         });
         if (!config.adsEnabled || !config.bannerEnabled) window.GameBridge.hideBanner();
-      }).catch(function () {});
+      })
+      .catch(function (error) { console.warn('[GameBridge] Remote config unavailable; using local config.', error); });
   }
 
   window.GameBridge = {
     isNative: true,
     config: config,
     showBanner: function () {
-      if (!config.adsEnabled || !config.bannerEnabled || bannerRequested) return;
+      if (!config.adsEnabled || !config.bannerEnabled || bannerRequested) return Promise.resolve(false);
       bannerRequested = true;
-      init.then(function (ok) {
-        if (!ok) return;
-        Ads.showBanner().catch(function (e) {
+      return init.then(function (ok) {
+        if (!ok) { bannerRequested = false; setAdH(0); return false; }
+        return Ads.showBanner().then(function () { return true; }).catch(function (error) {
           bannerRequested = false;
           setAdH(0);
-          console.warn('[GameBridge] Banner unavailable', e);
+          console.warn('[GameBridge] Banner unavailable', error);
+          return false;
         });
       });
     },
     hideBanner: function () {
       bannerRequested = false;
-      Ads.hideBanner().catch(function () {});
-      setAdH(0);
+      return Ads.hideBanner().then(function () { setAdH(0); }).catch(function () { setAdH(0); });
     },
     showInterstitial: function () {
-      if (!config.adsEnabled || !config.interstitialEnabled) return Promise.resolve();
+      if (!config.adsEnabled || !config.interstitialEnabled) return Promise.resolve(false);
       return init.then(function (ok) {
-        if (!ok) return;
-        return Ads.showInterstitial().catch(function () {});
+        if (!ok) return false;
+        return Ads.showInterstitial().then(function () { return true; }).catch(function () { return false; });
       });
     },
     showRewarded: function () {
       if (!config.adsEnabled || !config.rewardedEnabled) return Promise.resolve(false);
       return init.then(function (ok) {
         if (!ok) return false;
-        return Ads.showRewarded().then(function (r) {
-          return !!(r && r.earned === true);
+        return Ads.showRewarded().then(function (result) {
+          return !!(result && result.earned === true);
         }).catch(function () { return false; });
       });
     },
     exitApp: function () {
       if (App && App.exitApp) App.exitApp();
-      else try { window.history.back(); } catch (e) {}
+      else { try { window.history.back(); } catch (error) { /* no-op */ } }
     }
   };
 
   if (App && App.addListener) {
-    App.addListener('backButton', function () {
-      window.dispatchEvent(new CustomEvent('gamebridge:back'));
-    });
-    App.addListener('pause', function () {
-      window.dispatchEvent(new CustomEvent('gamebridge:pause'));
-    });
-    App.addListener('resume', function () {
-      window.dispatchEvent(new CustomEvent('gamebridge:resume'));
-    });
+    App.addListener('backButton', function () { window.dispatchEvent(new CustomEvent('gamebridge:back')); });
+    App.addListener('pause', function () { window.dispatchEvent(new CustomEvent('gamebridge:pause')); });
+    App.addListener('resume', function () { window.dispatchEvent(new CustomEvent('gamebridge:resume')); });
   }
 })();
- 
