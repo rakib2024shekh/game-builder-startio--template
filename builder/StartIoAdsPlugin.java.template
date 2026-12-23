@@ -49,20 +49,35 @@ public class StartIoAdsPlugin extends Plugin {
         }
 
         initializing = true;
+        Handler initHandler = new Handler(Looper.getMainLooper());
+        AtomicBoolean initFinished = new AtomicBoolean(false);
+        Runnable initTimeout = () -> {
+            if (initFinished.compareAndSet(false, true)) {
+                initializing = false;
+                call.reject("Start.io SDK initialization timed out after 30 seconds.");
+            }
+        };
+        initHandler.postDelayed(initTimeout, 30000);
         getActivity().runOnUiThread(() -> {
             try {
                 StartAppSDK.setTestAdsEnabled(testAds);
                 StartAppSDK.initParams(getActivity(), appId)
                     .setReturnAdsEnabled(false)
-                    .setCallback(() -> {
-                        initialized = true;
-                        initializing = false;
-                        call.resolve();
-                    })
+                    .setCallback(() -> getActivity().runOnUiThread(() -> {
+                        if (initFinished.compareAndSet(false, true)) {
+                            initHandler.removeCallbacks(initTimeout);
+                            initialized = true;
+                            initializing = false;
+                            call.resolve();
+                        }
+                    }))
                     .init();
             } catch (Exception e) {
-                initializing = false;
-                call.reject("Start.io initialization failed: " + e.getMessage());
+                if (initFinished.compareAndSet(false, true)) {
+                    initHandler.removeCallbacks(initTimeout);
+                    initializing = false;
+                    call.reject("Start.io initialization failed: " + e.getMessage());
+                }
             }
         });
     }
@@ -80,7 +95,7 @@ public class StartIoAdsPlugin extends Plugin {
                     bannerView.setBackgroundColor(Color.TRANSPARENT);
                     FrameLayout content = getActivity().findViewById(android.R.id.content);
                     FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
                     );
