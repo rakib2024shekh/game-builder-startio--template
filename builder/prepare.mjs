@@ -35,11 +35,8 @@ const zips = fs.readdirSync('game').filter((name) => name.toLowerCase().endsWith
 if (zips.length > 1) throw new Error('Keep only one game ZIP inside the game folder. Delete old ZIP files first.');
 if (zips.length === 1) {
   const zipPath = path.join('game', zips[0]);
-  const entries = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
-  const unsafe = entries.find((entry) => entry.startsWith('/') || /^[A-Za-z]:/.test(entry) || entry.replace(/\\/g, '/').split('/').includes('..'));
-  if (unsafe) throw new Error('Unsafe path found inside game ZIP: ' + unsafe);
   fs.rmSync('game_unzipped', { recursive: true, force: true });
-  execFileSync('unzip', ['-q', '-o', zipPath, '-d', 'game_unzipped'], { stdio: 'inherit' });
+  execFileSync('python3', ['builder/extract-game-zip.py', zipPath, 'game_unzipped'], { stdio: 'inherit' });
 }
 let gameDir = zips.length ? 'game_unzipped' : 'game';
 for (let depth = 0; depth < 4; depth++) {
