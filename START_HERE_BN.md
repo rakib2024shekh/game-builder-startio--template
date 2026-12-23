@@ -32,9 +32,9 @@ Demo App ID `205489527` শুধু test করার জন্য; নিজ�
 4. Build শেষ হলে সবুজ tick দেখাবে।
 5. Run-এর Summary → Artifacts থেকে APK, AAB এবং (প্রথম build হলে) signing-key-backup নামাও।
 
-## ৬) খুব গুরুত্বপূর্ণ
+## ৭) খুব গুরুত্বপূর্ণ
 - `game` ফোল্ডারে একবারে একটি ZIP রাখবে।
-- Repository Private রাখবে।
+- Repository Private রাখবে। Signing key/password Git repository-তে রাখবে না; Actions secrets ব্যবহার করবে।
 - `signing-key-backup` Google Drive-এ সংরক্ষণ করবে।
 - একই app update করতে একই repository এবং একই signing key ব্যবহার করবে।
 - শিশুদের জন্য প্রধানত তৈরি Google Play অ্যাপে Start.io ব্যবহার করা যাবে না। Mixed audience-এর জন্য age-gating ও per-user compliance handling দরকার; এই template তা নিজে থেকে করে না।
