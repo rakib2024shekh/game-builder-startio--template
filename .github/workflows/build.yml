@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/game-template-smoke/game/fixture"
           cp -R builder "$RUNNER_TEMP/game-template-smoke/"
+          cp icon.png "$RUNNER_TEMP/game-template-smoke/"
           cat > "$RUNNER_TEMP/game-template-smoke/app.json" <<'JSON'
           {"appName":"Template Smoke Test","packageId":"com.example.templatesmoke","versionCode":1,"versionName":"1.0.0","backgroundColor":"#0E1330","privacyUrl":"","configUrl":""}
           JSON
