@@ -37,7 +37,9 @@ Root-এর `startio.json` edit করো:
 - ZIP extract করে Capacitor Android project বানায়।
 - Native Start.io plugin compile করে এবং temporary test key দিয়ে debug APK, signed release APK ও AAB build করে।
 
-এই smoke test তোমার `game/`-এর ZIP পরিবর্তন করে না। সবুজ হলে template pipeline-এর static sample build পাস করেছে; তোমার আসল গেমের release build এখনও আলাদা করে চালাতে হবে।
+এই smoke test তোমার `game/`-এর ZIP পরিবর্তন করে না। Smoke-test artifact-এর APK/AAB sample game ও temporary test key দিয়ে তৈরি—এগুলো Play Store বা APKPure-এ upload করবে না। আসল গেমের release build আলাদা করে চালাতে হবে।
+
+Release-এর আগে `app.json`-এ নিজের appName, unique packageId, versionCode এবং public HTTPS privacyUrl বসাতে হবে। Template placeholder package ID, demo Start.io App ID বা privacy URL ছাড়া release build বন্ধ করবে। Google Play প্রতিটি অ্যাপের জন্য Privacy Policy link এবং সঠিক Data Safety disclosure চায়।
 
 ## ৬. আসল APK + AAB তৈরি
 1. GitHub repository → **Actions**।
