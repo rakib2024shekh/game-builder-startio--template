@@ -195,9 +195,10 @@ if (/com\.startapp:inapp-sdk/.test(gradle)) {
   );
 }
 gradle = gradle
-  .replace(/versionCode\s+\d+/, `versionCode ${parseInt(app.versionCode, 10) || 1}`)
-  .replace(/versionName\s+"[^"]*"/, `versionName "${app.versionName || '1.0.0'}"`);
+  .replace(/versionCode\s*=?\s*\d+/, `versionCode ${parseInt(app.versionCode, 10) || 1}`)
+  .replace(/versionName\s*=?\s*"[^"]*"/, `versionName "${app.versionName || '1.0.0'}"`);
 if (!gradle.includes('signingConfigs {')) {
+  const beforeSigning = gradle;
   gradle = gradle.replace(/buildTypes\s*\{\s*release\s*\{/,
 `signingConfigs {
         release {
@@ -210,7 +211,9 @@ if (!gradle.includes('signingConfigs {')) {
     buildTypes {
         release {
             signingConfig signingConfigs.release`);
+  if (gradle === beforeSigning) throw new Error('Could not find the release buildTypes block to configure Android signing.');
 }
+if (!gradle.includes('signingConfig signingConfigs.release')) throw new Error('Release signing configuration was not added to app/build.gradle.');
 gradle = gradle.replace(/minifyEnabled\s+true/, 'minifyEnabled false');
 fs.writeFileSync(gradleFile, gradle);
 
