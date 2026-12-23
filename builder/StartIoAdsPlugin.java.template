@@ -1,8 +1,10 @@
 package __PACKAGE__;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
+import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -77,6 +79,24 @@ public class StartIoAdsPlugin extends Plugin {
                     initializing = false;
                     call.reject("Start.io initialization failed: " + e.getMessage());
                 }
+            }
+        });
+    }
+
+    @PluginMethod
+    public void openPrivacyPolicy(PluginCall call) {
+        final String url = call.getString("url", "").trim();
+        if (!url.startsWith("https://")) {
+            call.reject("Privacy policy URL must use HTTPS.");
+            return;
+        }
+        getActivity().runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                getActivity().startActivity(intent);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Could not open privacy policy: " + e.getMessage());
             }
         });
     }
