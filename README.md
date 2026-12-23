@@ -25,7 +25,7 @@
    - `interstitialEvery`, `interstitialMinGapSec`, `firstInterstitialLevel` গেমের bridge frequency settings।
    - `childDirected` এবং `mixedAudience` default false। এগুলো মিথ্যা করে শিশুদের অ্যাপকে adult app হিসেবে দেখাবে না।
 7. চাইলে root-এর `icon.png` বদলাও। 1024×1024 square PNG ব্যবহার করো।
-8. **Actions → Build App → Run workflow** চাপো।
+8. **Actions → Template CI and Android Build → Run workflow** চাপো।
 9. Build সফল হলে workflow run-এর **Summary → Artifacts** থেকে:
    - `app-release-apk` — Android ফোনে পরীক্ষা করার APK
    - `app-release-aab` — Play Store-এ আপলোডের AAB
@@ -43,13 +43,13 @@
 1. `game` ফোল্ডার থেকে আগের ZIP delete করো।
 2. নতুন AI Studio ZIP আপলোড করো।
 3. `app.json`-এ `versionCode` 1 বাড়াও এবং প্রয়োজনে `versionName` বদলাও।
-4. Actions → Build App → Run workflow।
+4. Actions → Template CI and Android Build → Run workflow।
 5. আগের signing key-সহ একই repository ব্যবহার করো। নতুন repository তৈরি করলে একই app-এর update key mismatch হতে পারে।
 
 ## CI ও Release signing
 
 - Push/PR হলে workflow একটি আলাদা sample ZIP দিয়ে bridge test, ZIP-to-Capacitor generation এবং Android debug APK compilation চালায়। এটি আসল game ZIP পরিবর্তন করে না।
-- Actions → Build App → Run workflow হলো আসল game ZIP দিয়ে signed APK/AAB তৈরির release workflow।
+- Actions → Template CI and Android Build → Run workflow হলো আসল game ZIP দিয়ে signed APK/AAB তৈরির release workflow।
 - প্রথম release build-এ key তৈরি হয় এবং private workflow artifact-এ backup দেওয়া হয়। পরের build-এর আগে উপরের চারটি GitHub Actions secret সেট করো; না হলে নতুন key তৈরি হবে এবং আগের app update করা যাবে না।
 - Keystore/password কখনো Git repository-তে commit করা হয় না।
 
