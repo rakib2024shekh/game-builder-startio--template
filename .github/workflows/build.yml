@@ -46,17 +46,30 @@ jobs:
       - name: Generate Android project from ZIP
         working-directory: ${{ runner.temp }}/game-template-smoke
         run: node builder/prepare.mjs
-      - name: Compile debug APK including native Start.io plugin
+      - name: Create temporary smoke-test signing key
+        shell: bash
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/template-smoke.jks" -alias smoke-upload -keyalg RSA -keysize 2048 -validity 10000 -storepass smoke-test-only -keypass smoke-test-only -dname "CN=Template Smoke Test, O=CI, C=BD"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/template-smoke.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=smoke-test-only" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=smoke-upload" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=smoke-test-only" >> "$GITHUB_ENV"
+      - name: Compile debug APK, signed release APK and AAB
         working-directory: ${{ runner.temp }}/game-template-smoke/app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
           test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload smoke-test APK
+          test -s app/build/outputs/apk/release/app-release.apk
+          test -s app/build/outputs/bundle/release/app-release.aab
+      - name: Upload smoke-test Android artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: template-smoke-test-apk
-          path: ${{ runner.temp }}/game-template-smoke/app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: template-smoke-test-builds
+          path: |
+            ${{ runner.temp }}/game-template-smoke/app/android/app/build/outputs/apk/debug/app-debug.apk
+            ${{ runner.temp }}/game-template-smoke/app/android/app/build/outputs/apk/release/app-release.apk
+            ${{ runner.temp }}/game-template-smoke/app/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
 
