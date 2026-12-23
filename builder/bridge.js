@@ -91,6 +91,15 @@
         }).catch(function () { return false; });
       });
     },
+    openPrivacyPolicy: function () {
+      if (!CFG.privacyUrl) return Promise.resolve(false);
+      return Ads.openPrivacyPolicy({ url: CFG.privacyUrl })
+        .then(function () { return true; })
+        .catch(function (error) {
+          console.warn('[GameBridge] Could not open privacy policy', error);
+          return false;
+        });
+    },
     exitApp: function () {
       if (App && App.exitApp) App.exitApp();
       else { try { window.history.back(); } catch (error) { /* no-op */ } }
