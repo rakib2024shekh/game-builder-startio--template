@@ -26,7 +26,7 @@ def extract_game_zip(archive_path: str, destination: str) -> None:
         for item in entries:
             name = item.filename
             posix = PurePosixPath(name)
-            if not name or posix.is_absolute() or "\\\\" in name or ".." in posix.parts:
+            if not name or posix.is_absolute() or "\\" in name or ".." in posix.parts:
                 raise ValueError(f"Unsafe path found inside game ZIP: {name!r}")
             if posix.parts and ":" in posix.parts[0]:
                 raise ValueError(f"Drive-qualified path found inside game ZIP: {name!r}")
