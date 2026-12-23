@@ -30,7 +30,13 @@
    - `app-release-apk` — Android ফোনে পরীক্ষা করার APK
    - `app-release-aab` — Play Store-এ আপলোডের AAB
    - `signing-key-backup` — প্রথম build-এ একবার আসবে; নিরাপদে Google Drive-এ রেখে দাও।
-10. Repository Private রাখবে এবং signing key/password কখনো কাউকে দেবে না।
+10. Repository Private রাখবে। প্রথম release build-এ signing-key-backup artifact তৈরি হবে। এটি নিরাপদে ডাউনলোড করে রাখতে হবে।
+11. পরের release build-এর আগে GitHub repository → Settings → Secrets and variables → Actions → New repository secret-এ চারটি secret যোগ করো:
+   - ANDROID_KEYSTORE_BASE64: artifact-এর keystore-base64.txt-এর সম্পূর্ণ লেখা।
+   - ANDROID_KEYSTORE_PASSWORD: keystore-password.txt-এর লেখা।
+   - ANDROID_KEY_ALIAS: key-alias.txt-এর লেখা।
+   - ANDROID_KEY_PASSWORD: প্রথম build-এ keystore password-এর একই লেখা।
+   এরপর থেকে একই signing key ব্যবহার হবে। কোনো key বা password repository-র code-এ commit করবে না।
 
 ## পরের গেম / Update
 
@@ -39,6 +45,13 @@
 3. `app.json`-এ `versionCode` 1 বাড়াও এবং প্রয়োজনে `versionName` বদলাও।
 4. Actions → Build App → Run workflow।
 5. আগের signing key-সহ একই repository ব্যবহার করো। নতুন repository তৈরি করলে একই app-এর update key mismatch হতে পারে।
+
+## CI ও Release signing
+
+- Push/PR হলে workflow একটি আলাদা sample ZIP দিয়ে bridge test, ZIP-to-Capacitor generation এবং Android debug APK compilation চালায়। এটি আসল game ZIP পরিবর্তন করে না।
+- Actions → Build App → Run workflow হলো আসল game ZIP দিয়ে signed APK/AAB তৈরির release workflow।
+- প্রথম release build-এ key তৈরি হয় এবং private workflow artifact-এ backup দেওয়া হয়। পরের build-এর আগে উপরের চারটি GitHub Actions secret সেট করো; না হলে নতুন key তৈরি হবে এবং আগের app update করা যাবে না।
+- Keystore/password কখনো Git repository-তে commit করা হয় না।
 
 ## Start.io integration কীভাবে কাজ করে
 
