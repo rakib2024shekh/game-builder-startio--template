@@ -48,8 +48,8 @@
 
 ## CI ও Release signing
 
-- Push/PR হলে workflow একটি আলাদা sample ZIP দিয়ে bridge test, ZIP-to-Capacitor generation এবং Android debug APK compilation চালায়। এটি আসল game ZIP পরিবর্তন করে না।
-- Actions → Template CI and Android Build → Run workflow হলো আসল game ZIP দিয়ে signed APK/AAB তৈরির release workflow।
+- Push/PR হলে workflow একটি আলাদা sample ZIP দিয়ে bridge test, ZIP-to-Capacitor generation এবং debug APK + signed release APK + AAB smoke build চালায়। এটি আসল game ZIP পরিবর্তন করে না। Smoke-test artifacts temporary test signing key এবং sample game ব্যবহার করে—সেগুলো distribute বা Play Store-এ upload করবে না।
+- Actions → Template CI and Android Build → Run workflow হলো আসল game ZIP দিয়ে signed APK/AAB তৈরির release workflow। Release-এর আগে নিজের appName, unique packageId, versionCode, public HTTPS privacy policy URL এবং নিজের Start.io App ID বসানো বাধ্যতামূলক; demo/template placeholder আটকানো হয়।
 - প্রথম release build-এ key তৈরি হয় এবং private workflow artifact-এ backup দেওয়া হয়। পরের build-এর আগে উপরের চারটি GitHub Actions secret সেট করো; না হলে নতুন key তৈরি হবে এবং আগের app update করা যাবে না।
 - Keystore/password কখনো Git repository-তে commit করা হয় না।
 
