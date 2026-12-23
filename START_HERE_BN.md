@@ -32,7 +32,7 @@ Root-এর `startio.json` edit করো:
 - এই Template child-directed বা mixed-audience Google Play app-এর জন্য প্রস্তুত নয়।
 
 ## ৫. প্রথমে Template smoke test
-প্রতিটি push/PR-এ workflow একটি temporary sample ZIP দিয়ে:
+প্রতিটি push/PR-এ workflow প্রথমে ZIP নিরাপত্তা test করে (path traversal, symlink ও অস্বাভাবিক বড় archive আটকায়), তারপর একটি temporary sample ZIP দিয়ে:
 - JavaScript GameBridge test চালায়।
 - ZIP extract করে Capacitor Android project বানায়।
 - Native Start.io plugin compile করে এবং temporary test key দিয়ে debug APK, signed release APK ও AAB build করে।
