@@ -4,8 +4,13 @@ from pathlib import Path
 import stat
 import tempfile
 import zipfile
+import importlib.util
 
-from extract_game_zip import extract_game_zip
+module_path = Path(__file__).with_name("extract-game-zip.py")
+spec = importlib.util.spec_from_file_location("extract_game_zip", module_path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+extract_game_zip = module.extract_game_zip
 
 
 def make_zip(path: Path, entries):
