@@ -110,13 +110,13 @@ jobs:
           const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
           const ads = JSON.parse(fs.readFileSync('startio.json', 'utf8'));
           const fail = (message) => { console.error('::error::' + message); process.exit(1); };
-          if (!app.appName || ['Color Sort Mania', 'Your Game Name'].includes(app.appName.trim())) fail('Set app.json appName to your actual game name.');
+          if (typeof app.appName !== 'string' || !app.appName.trim() || ['Color Sort Mania', 'Your Game Name'].includes(app.appName.trim())) fail('Set app.json appName to your actual game name.');
           if (!/^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*){2,}$/.test(app.packageId || '') || /yourname|example/i.test(app.packageId)) fail('Set a unique real lowercase reverse-domain packageId in app.json; template placeholders are blocked.');
           if (!Number.isInteger(Number(app.versionCode)) || Number(app.versionCode) < 1) fail('app.json versionCode must be a positive integer.');
           let privacy;
           try { privacy = new URL(app.privacyUrl); } catch { fail('Set app.json privacyUrl to your public privacy-policy page.'); }
           if (privacy.protocol !== 'https:' || !privacy.hostname) fail('privacyUrl must be a publicly accessible HTTPS page.');
-          if (!/^\\d+$/.test(String(ads.appId || '')) || String(ads.appId) === '205489527') fail('Replace the demo Start.io App ID with the App ID created for this game.');
+          if (!/^\d+$/.test(String(ads.appId || '')) || String(ads.appId) === '205489527') fail('Replace the demo Start.io App ID with the App ID created for this game.');
           if (ads.childDirected === true || ads.mixedAudience === true) fail('This template supports general-audience apps only; do not mark a child or mixed-audience app as general audience.');
           NODE
       - name: Generate Android project
