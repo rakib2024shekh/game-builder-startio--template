@@ -1,41 +1,69 @@
-# Start.io Game Builder – শুরু করার বাংলা নির্দেশনা
+# Start.io Game Builder – মোবাইল থেকে শুরু করার নির্দেশনা
 
-## ১) নিজের Template Repository বানাও
-1. GitHub-এ লগইন করো।
-2. এই ZIP extract করে এর ভেতরের সব ফাইল একটি নতুন GitHub repository-তে upload করো, অথবা GitHub-এ আগে repository তৈরি করে এই ZIP-এর contents upload করো।
-3. Repository **Private** রাখবে।
-4. Root-এ `app.json`, `startio.json`, `builder`, `game`, `.github` দেখতে পাবে।
+## ১. নিজের private repository তৈরি করো
+1. এই Template খুলে **Use this template → Create a new repository** চাপো।
+2. নতুন repository-র নাম দাও, যেমন `my-game-startio`।
+3. **Private** নির্বাচন করে repository তৈরি করো। Public repository-তে release signing key রাখা যাবে না।
 
-## ২) গেম আপলোড
-1. `game` ফোল্ডার খোলো।
-2. Add file → Upload files।
-3. AI Studio-এর `game.zip` আপলোড করো; extract করবে না।
-4. Commit changes।
+## ২. AI Studio ZIP আপলোড
+1. নতুন repository-তে `game` ফোল্ডার খোলো।
+2. **Add file → Upload files** চাপো।
+3. Google AI Studio থেকে পাওয়া ZIP ফাইলটি `game/`-এ আপলোড করো; extract করবে না।
+4. একবারে শুধু একটি game ZIP রাখবে।
 
-## ৩) অ্যাপের তথ্য
-Root-এর `app.json` edit করে `appName`, `packageId`, `versionCode`, `versionName`, `backgroundColor`, `privacyUrl` বসাও।
-প্রথম versionCode = 1। Play Store update-এ প্রতিবার বাড়াতে হবে।
+ZIP-এর ভিতরে `index.html` অথবা `package.json` থাকতে হবে। Vite project হলে `package.json`-এ Vite dependency এবং build script থাকা ভালো। ZIP-এর ভিতরে ফাইলগুলো আলাদা একটি folder-এর ভিতরে থাকলেও builder খুঁজে নিতে পারবে।
 
-## ৪) Start.io App ID
-1. https://portal.start.io/ এ গিয়ে নিজের app register করো।
-2. Start.io App ID কপি করো।
-3. Root-এর `startio.json` edit করে `appId`-তে বসাও।
-4. প্রথমে `testAds: true` রেখো। নিজের App ID বসিয়ে test করো।
-5. Live ads চালু করার আগে Start.io-এর নির্দেশনা মেনে `testAds: false` করো।
+## ৩. App settings
+Root-এর `app.json` edit করো:
+- `appName`: Android-এ দেখা যাবে এমন নাম।
+- `packageId`: যেমন `com.example.mygame`; lowercase reverse-domain ID।
+- `versionCode`: প্রথমবার 1; প্রতিটি Play Store update-এ বাড়াতে হবে।
+- `versionName`: যেমন `1.0.0`।
+- `backgroundColor`: splash/background-এর hex color।
+- `privacyUrl`: নিজের privacy policy URL।
 
-Demo App ID `205489527` শুধু test করার জন্য; নিজের App ID-এর জায়গায় production-এ এটি ব্যবহার করবে না।
+## ৪. Start.io settings
+Root-এর `startio.json` edit করো:
+- `appId`: Start.io portal থেকে এই গেমের জন্য তৈরি Android App ID।
+- প্রথম পরীক্ষা পর্যন্ত `testAds: true` রাখবে।
+- Demo ID `205489527` শুধু test-এর জন্য; production-এ নিজের ID ব্যবহার করবে।
+- নিজের ID দিয়ে test সফল হওয়ার পরই `testAds: false` করো।
+- Banner, Interstitial, Rewarded আলাদাভাবে চালু/বন্ধ করা যায়।
+- এই Template child-directed বা mixed-audience Google Play app-এর জন্য প্রস্তুত নয়।
 
-## ৫) APK + AAB Build
-1. GitHub repository → Actions।
-2. বাম পাশে Build App workflow নির্বাচন করো।
-3. Run workflow → সবুজ Run workflow চাপো।
-4. Build শেষ হলে সবুজ tick দেখাবে।
-5. Run-এর Summary → Artifacts থেকে APK, AAB এবং (প্রথম build হলে) signing-key-backup নামাও।
+## ৫. প্রথমে Template smoke test
+প্রতিটি push/PR-এ workflow একটি temporary sample ZIP দিয়ে:
+- JavaScript GameBridge test চালায়।
+- ZIP extract করে Capacitor Android project বানায়।
+- Native Start.io plugin-সহ Android debug APK compile করে।
 
-## ৭) খুব গুরুত্বপূর্ণ
-- `game` ফোল্ডারে একবারে একটি ZIP রাখবে।
-- Repository Private রাখবে। Signing key/password Git repository-তে রাখবে না; Actions secrets ব্যবহার করবে।
-- `signing-key-backup` Google Drive-এ সংরক্ষণ করবে।
-- একই app update করতে একই repository এবং একই signing key ব্যবহার করবে।
-- শিশুদের জন্য প্রধানত তৈরি Google Play অ্যাপে Start.io ব্যবহার করা যাবে না। Mixed audience-এর জন্য age-gating ও per-user compliance handling দরকার; এই template তা নিজে থেকে করে না।
-- Start.io ad আসা guaranteed নয়; no-fill হলে গেম যেন চলতে পারে।
+এই smoke test তোমার `game/`-এর ZIP পরিবর্তন করে না। সবুজ হলে template pipeline-এর static sample build পাস করেছে; তোমার আসল গেমের release build এখনও আলাদা করে চালাতে হবে।
+
+## ৬. আসল APK + AAB তৈরি
+1. GitHub repository → **Actions**।
+2. **Template CI and Android Build** workflow নির্বাচন করো।
+3. **Run workflow** চাপো।
+4. সবুজ হলে run-এর **Summary → Artifacts** থেকে `app-release-apk` ও `app-release-aab` নামাও।
+
+## ৭. Signing key খুব গুরুত্বপূর্ণ
+- প্রথম release build-এ workflow একটি signing key তৈরি করে এবং `signing-key-backup` artifact দেয়।
+- Artifact-এ `keystore-base64.txt`, `keystore-password.txt`, `key-alias.txt` থাকবে। নিরাপদে ডাউনলোড করে backup রাখবে।
+- পরের release build-এর আগে **Settings → Secrets and variables → Actions**-এ চারটি Repository secret যোগ করবে:
+  - `ANDROID_KEYSTORE_BASE64` = `keystore-base64.txt`-এর সম্পূর্ণ লেখা
+  - `ANDROID_KEYSTORE_PASSWORD` = `keystore-password.txt`-এর লেখা
+  - `ANDROID_KEY_ALIAS` = `key-alias.txt`-এর লেখা
+  - `ANDROID_KEY_PASSWORD` = প্রথম build-এ keystore password-এর একই লেখা
+- Secret যোগ না করলে পরের build-এ নতুন key তৈরি হবে; সেই APK/AAB দিয়ে আগের app update করা যাবে না।
+- Signing key বা password কখনো repository code-এ commit করবে না। Repository private রাখবে।
+
+## ৮. পরের গেম বা update
+- একই app update: আগের repository, একই packageId, একই signing key; `versionCode` বাড়াও।
+- সম্পূর্ণ নতুন app: template থেকে নতুন private repository, নতুন packageId এবং Start.io portal-এ নতুন App ID নাও।
+- `game/`-এ আগের ZIP delete করে নতুন ZIP দাও; একটির বেশি ZIP রাখবে না।
+
+## Official documentation
+- Start.io Android SDK: https://support.start.io/hc/en-us/articles/360014774799-Integration-via-Maven
+- Start.io Android SDK demo: https://github.com/StartApp-SDK/android-sdk-demo
+- Start.io testing: https://support.start.io/hc/en-us/articles/4401980822930-Test-Your-Android-Integration
+- Capacitor Android plugins: https://capacitorjs.com/docs/v8/plugins/android
+- GitHub Actions secrets: https://docs.github.com/en/actions/concepts/security/secrets
