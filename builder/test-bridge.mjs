@@ -18,7 +18,7 @@ const win = {
     showBanner: async () => { calls.push(['showBanner']); },
     hideBanner: async () => { calls.push(['hideBanner']); },
     openPrivacyPolicy: async (options) => { calls.push(['openPrivacyPolicy', options]); },
-    showInterstitial: async () => { calls.push(['showInterstitial']); },
+    showInterstitial: async () => { calls.push(['showInterstitial']); return { shown: true }; },
     showRewarded: async () => ({ earned: true })
   },
   NativeApp: { addListener: () => Promise.resolve() },
@@ -51,6 +51,8 @@ assert.equal(await win.GameBridge.showRewarded(), true, 'rewarded returns true o
 assert.ok(calls.some((c) => c[0] === 'initialize' && c[1].appId === '205489527'));
 assert.ok(calls.some((c) => c[0] === 'showBanner'));
 assert.ok(calls.some((c) => c[0] === 'showInterstitial'));
+win.StartIoAds.showInterstitial = async () => ({ shown: false });
+assert.equal(await win.GameBridge.showInterstitial(), false, 'interstitial fallback must report not shown');
 assert.equal(await win.GameBridge.openPrivacyPolicy(), true);
 assert.ok(calls.some((c) => c[0] === 'openPrivacyPolicy' && c[1].url === 'https://example.com/privacy'));
 
