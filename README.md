@@ -95,4 +95,4 @@ Start.io SDK consent/disclosure prompt দেখাতে পারে। Privac
 - Start.io Android SDK sample: https://github.com/StartApp-SDK/android-sdk-demo
 - Start.io advanced usage: https://support.start.io/hc/en-us/articles/360006662474-Advanced-Usage
 - Start.io integration testing: https://support.start.io/hc/en-us/articles/4401980822930-Test-Your-Android-Integration
-- Capacitor Android custom plugin guide: https://capacitorjs.com/docs/v8/android/custom-code
+- Capacitor Android plugin guide (Capacitor 9): https://capacitorjs.com/docs/plugins/android
