@@ -65,5 +65,5 @@ Root-এর `startio.json` edit করো:
 - Start.io Android SDK: https://support.start.io/hc/en-us/articles/360014774799-Integration-via-Maven
 - Start.io Android SDK demo: https://github.com/StartApp-SDK/android-sdk-demo
 - Start.io testing: https://support.start.io/hc/en-us/articles/4401980822930-Test-Your-Android-Integration
-- Capacitor Android plugins: https://capacitorjs.com/docs/v8/plugins/android
+- Capacitor Android plugins: https://capacitorjs.com/docs/plugins/android
 - GitHub Actions secrets: https://docs.github.com/en/actions/concepts/security/secrets
