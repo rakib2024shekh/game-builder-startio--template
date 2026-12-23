@@ -9,7 +9,7 @@ const style = { setProperty: (name, value) => calls.push(['style', name, value])
 const win = {
   Capacitor: { isNativePlatform: () => true },
   __GB_CFG: {
-    appId: '205489527', testAds: true, adsEnabled: true,
+    appId: '205489527', privacyUrl: 'https://example.com/privacy', testAds: true, adsEnabled: true,
     bannerEnabled: true, interstitialEnabled: true, rewardedEnabled: true,
     interstitialEvery: 3, interstitialMinGapSec: 90, firstInterstitialLevel: 3
   },
@@ -17,6 +17,7 @@ const win = {
     initialize: async (options) => { calls.push(['initialize', options]); },
     showBanner: async () => { calls.push(['showBanner']); },
     hideBanner: async () => { calls.push(['hideBanner']); },
+    openPrivacyPolicy: async (options) => { calls.push(['openPrivacyPolicy', options]); },
     showInterstitial: async () => { calls.push(['showInterstitial']); },
     showRewarded: async () => ({ earned: true })
   },
@@ -50,6 +51,8 @@ assert.equal(await win.GameBridge.showRewarded(), true, 'rewarded returns true o
 assert.ok(calls.some((c) => c[0] === 'initialize' && c[1].appId === '205489527'));
 assert.ok(calls.some((c) => c[0] === 'showBanner'));
 assert.ok(calls.some((c) => c[0] === 'showInterstitial'));
+assert.equal(await win.GameBridge.openPrivacyPolicy(), true);
+assert.ok(calls.some((c) => c[0] === 'openPrivacyPolicy' && c[1].url === 'https://example.com/privacy'));
 
 win.StartIoAds.showRewarded = async () => ({ earned: false });
 assert.equal(await win.GameBridge.showRewarded(), false, 'incomplete rewarded ad must not grant reward');
