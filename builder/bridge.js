@@ -79,7 +79,9 @@
       if (!config.adsEnabled || !config.interstitialEnabled) return Promise.resolve(false);
       return init.then(function (ok) {
         if (!ok) return false;
-        return Ads.showInterstitial().then(function () { return true; }).catch(function () { return false; });
+        return Ads.showInterstitial().then(function (result) {
+          return !!(result && result.shown === true);
+        }).catch(function () { return false; });
       });
     },
     showRewarded: function () {
