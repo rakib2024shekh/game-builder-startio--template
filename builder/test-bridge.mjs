@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('./bridge.js', import.meta.url), 'utf8');
 const calls = [];
+const listeners = {};
 const style = { setProperty: (name, value) => calls.push(['style', name, value]) };
 const win = {
   Capacitor: { isNativePlatform: () => true },
@@ -20,7 +21,11 @@ const win = {
     showRewarded: async () => ({ earned: true })
   },
   NativeApp: { addListener: () => Promise.resolve() },
-  dispatchEvent: (event) => calls.push(['event', event.type])
+  addEventListener: (type, callback) => { (listeners[type] ||= []).push(callback); },
+  dispatchEvent: (event) => {
+    calls.push(['event', event.type]);
+    (listeners[event.type] || []).forEach((callback) => callback(event));
+  }
 };
 const context = {
   window: win,
@@ -37,7 +42,10 @@ vm.runInNewContext(source, context, { filename: 'bridge.js' });
 
 assert.ok(win.GameBridge, 'native GameBridge should be installed');
 await win.GameBridge.showBanner();
-await win.GameBridge.showInterstitial();
+  (listeners['gamebridge:banner'] || []).forEach((callback) => callback({ detail: { height: 56 } }));
+  assert.ok(calls.some((c) => c[0] === 'style' && c[1] === '--ad-h' && c[2] === '56px'),
+    'native banner height must update the game CSS reservation');
+  await win.GameBridge.showInterstitial();
 assert.equal(await win.GameBridge.showRewarded(), true, 'rewarded returns true only when earned');
 assert.ok(calls.some((c) => c[0] === 'initialize' && c[1].appId === '205489527'));
 assert.ok(calls.some((c) => c[0] === 'showBanner'));
@@ -46,6 +54,8 @@ assert.ok(calls.some((c) => c[0] === 'showInterstitial'));
 win.StartIoAds.showRewarded = async () => ({ earned: false });
 assert.equal(await win.GameBridge.showRewarded(), false, 'incomplete rewarded ad must not grant reward');
 
-win.GameBridge.hideBanner();
+await win.GameBridge.hideBanner();
 assert.ok(calls.some((c) => c[0] === 'hideBanner'));
+assert.ok(calls.some((c) => c[0] === 'style' && c[1] === '--ad-h' && c[2] === '0px'),
+  'hiding the banner must clear the CSS reservation');
 console.log('PASS: Start.io bridge initialization, banner, interstitial, rewarded completion and no-reward paths.');
