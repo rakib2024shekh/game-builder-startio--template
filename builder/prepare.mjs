@@ -121,7 +121,8 @@ fs.writeFileSync('app/capacitor.config.json', JSON.stringify({
   android: { backgroundColor: app.backgroundColor || '#0E1330' }
 }, null, 2));
 sh('npm install', 'app');
-sh('npx esbuild ../builder/startio-adapter.js --bundle --format=iife --outfile=www/startio-adapter.js', 'app');
+fs.copyFileSync('builder/startio-adapter.js', 'app/startio-adapter.js');
+sh('npx esbuild startio-adapter.js --bundle --format=iife --outfile=www/startio-adapter.js', 'app');
 
 // 4. Add the Android project, then install our native Start.io Capacitor plugin.
 sh('npx cap add android', 'app');
