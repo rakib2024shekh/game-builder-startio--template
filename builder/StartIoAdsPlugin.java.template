@@ -28,8 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 @CapacitorPlugin(name = "StartIoAds")
 public class StartIoAdsPlugin extends Plugin {
-    private boolean initialized = false;
-    private boolean initializing = false;
+    private volatile boolean initialized = false;
+    private volatile boolean initializing = false;
     private Banner bannerView = null;
 
     @PluginMethod
@@ -156,20 +156,29 @@ public class StartIoAdsPlugin extends Plugin {
     @PluginMethod
     public void showInterstitial(PluginCall call) {
         if (!initialized) {
-            call.resolve();
+            JSObject result = new JSObject();
+            result.put("shown", false);
+            call.resolve(result);
             return;
         }
         getActivity().runOnUiThread(() -> {
             StartAppAd ad = new StartAppAd(getActivity());
+            AtomicBoolean displayed = new AtomicBoolean(false);
             AtomicBoolean finished = new AtomicBoolean(false);
             Handler handler = new Handler(Looper.getMainLooper());
             Runnable timeout = () -> {
-                if (finished.compareAndSet(false, true)) call.resolve();
+                if (finished.compareAndSet(false, true)) {
+                    JSObject result = new JSObject();
+                    result.put("shown", displayed.get());
+                    call.resolve(result);
+                }
             };
             Runnable finish = () -> {
                 if (finished.compareAndSet(false, true)) {
                     handler.removeCallbacks(timeout);
-                    call.resolve();
+                    JSObject result = new JSObject();
+                    result.put("shown", displayed.get());
+                    call.resolve(result);
                 }
             };
             handler.postDelayed(timeout, 120000);
@@ -181,7 +190,7 @@ public class StartIoAdsPlugin extends Plugin {
                             try {
                                 ad.showAd(new AdDisplayListener() {
                                     @Override public void adHidden(Ad shownAd) { finish.run(); }
-                                    @Override public void adDisplayed(Ad shownAd) { }
+                                    @Override public void adDisplayed(Ad shownAd) { displayed.set(true); }
                                     @Override public void adClicked(Ad shownAd) { }
                                     @Override public void adNotDisplayed(Ad shownAd) { finish.run(); }
                                 });
