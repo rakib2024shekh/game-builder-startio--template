@@ -21,7 +21,6 @@ import com.startapp.sdk.adsbase.StartAppSDK;
 import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener;
 import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
 import com.startapp.sdk.adsbase.adlisteners.VideoListener;
-import com.startapp.sdk.adsbase.model.AdMode;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -213,7 +212,7 @@ public class StartIoAdsPlugin extends Plugin {
             };
             handler.postDelayed(timeout, 120000);
             try {
-                ad.loadAd(AdMode.REWARDED_VIDEO, new AdEventListener() {
+                ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, new AdEventListener() {
                     @Override
                     public void onReceiveAd(Ad receivedAd) {
                         getActivity().runOnUiThread(() -> {
