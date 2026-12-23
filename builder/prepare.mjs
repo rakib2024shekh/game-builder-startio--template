@@ -153,6 +153,7 @@ fs.writeFileSync(path.join(javaDir, 'MainActivity.java'), mainActivity);
 // 5. Inject the native bridge scripts before the game starts.
 const cfg = {
   appId: ads.appId,
+  privacyUrl: app.privacyUrl || '',
   testAds: ads.testAds !== false,
   adsEnabled: ads.adsEnabled !== false,
   bannerEnabled: ads.bannerEnabled !== false,
