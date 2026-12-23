@@ -97,6 +97,7 @@ jobs:
             fi
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-signing/release.jks"
             echo "KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/android-signing/release.jks" >> "$GITHUB_ENV"
             echo "generated=false" >> "$GITHUB_OUTPUT"
@@ -106,7 +107,9 @@ jobs:
             keytool -genkeypair -v -keystore "$RUNNER_TEMP/android-signing/release.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Android App Upload, O=Game Developer, C=BD"
             printf '%s' "$PASS" > "$RUNNER_TEMP/android-signing/keystore-password.txt"
             printf '%s' "upload" > "$RUNNER_TEMP/android-signing/key-alias.txt"
+            base64 -w 0 "$RUNNER_TEMP/android-signing/release.jks" > "$RUNNER_TEMP/android-signing/keystore-base64.txt"
             echo "KEY_ALIAS=upload" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/android-signing/release.jks" >> "$GITHUB_ENV"
             echo "generated=true" >> "$GITHUB_OUTPUT"
