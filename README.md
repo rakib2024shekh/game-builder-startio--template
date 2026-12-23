@@ -59,7 +59,7 @@
 - `builder/prepare.mjs` AI Studio ZIP extract/build করে `app/www` তৈরি করে।
 - `builder/startio-adapter.js` Capacitor native plugin bridge করে।
 - `builder/StartIoAdsPlugin.java.template` Android-এর Start.io SDK method implement করে।
-- `builder/bridge.js` গেমের `window.GameBridge` API-কে native Start.io plugin-এর সঙ্গে যুক্ত করে।
+- `builder/bridge.js` গেমের `window.GameBridge` API-কে native Start.io plugin-এর সঙ্গে যুক্ত করে। `openPrivacyPolicy()` native browser-এ `app.json`-এর HTTPS privacy URL খুলে দেয়।
 - `startio.json` থেকে App ID, test mode এবং ad settings নেয়।
 - Start.io SDK dependency Maven Central থেকে Gradle build-এর সময় ডাউনলোড হয়।
 - Browser preview-তে আসল বিজ্ঞাপন আসে না; গেমের mock bridge test overlays দেখায়।
@@ -69,6 +69,7 @@
 - **Banner:** Home screen-এ গেম `showBanner()` ডাকলে native Start.io Banner view দেখায়; native view-এর height `gamebridge:banner` event দিয়ে গেমকে জানায়।
 - **Interstitial:** গেমের নিয়ম অনুযায়ী শুধু level/round-এর মাঝখানে `showInterstitial()` ডাকবে। Ad না এলে গেম আটকে থাকবে না।
 - **Rewarded Video:** `showRewarded()` true হবে কেবল Start.io `onVideoCompleted()` callback এলে। শুধু ad load/open হলেই reward দেওয়া হবে না।
+- **Privacy Policy:** গেমের Settings/About screen-এ একটি Privacy Policy item রাখবে এবং click করলে `window.GameBridge.openPrivacyPolicy()` ডাকবে। Browser preview mock-এ একই URL নতুন tab-এ খোলার ব্যবস্থা রাখতে হবে।
 
 ## Audience / policy সতর্কতা
 
