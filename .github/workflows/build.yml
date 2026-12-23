@@ -24,6 +24,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Test safe ZIP extraction
+        run: python3 builder/test-extract-game-zip.py
       - name: Test JavaScript bridge
         run: node builder/test-bridge.mjs
       - name: Create isolated static-game ZIP
