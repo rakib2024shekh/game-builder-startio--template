@@ -171,7 +171,7 @@ let html = fs.readFileSync(indexFile, 'utf8');
 if (!/<head(?:\s|>)/i.test(html)) throw new Error('The game index.html must contain a <head> element for the Android bridge scripts.');
 if (!html.includes('startio-adapter.js')) {
   html = html.replace(/<head([^>]*)>/i,
-    '<head$1>\\n<script src="./startio-adapter.js"></script>\\n<script src="./gamebridge.js"></script>');
+    '<head$1>\n<script src="./startio-adapter.js"></script>\n<script src="./gamebridge.js"></script>');
 }
 html = html.replace(/(src|href)="\/(?!\/)/g, '$1="./');
 fs.writeFileSync(indexFile, html);
@@ -189,8 +189,8 @@ if (!gradle.includes('dependencies')) throw new Error('Could not find dependenci
 if (/com\.startapp:inapp-sdk/.test(gradle)) {
   gradle = gradle.replace(/com\.startapp:inapp-sdk:[^'"]+/, 'com.startapp:inapp-sdk:5.5.2');
 } else {
-  gradle = gradle.replace(/dependencies\s*\\{/, (match) =>
-    match + "\\n    implementation 'com.startapp:inapp-sdk:5.5.2'"
+  gradle = gradle.replace(/dependencies\s*\{/, (match) =>
+    match + "\n    implementation 'com.startapp:inapp-sdk:5.5.2'"
   );
 }
 gradle = gradle
@@ -224,7 +224,7 @@ const requiredPermissions = [
 for (const permission of requiredPermissions) {
   if (!manifest.includes(permission)) {
     manifest = manifest.replace(/<manifest([^>]*)>/,
-      '<manifest$1>\\n    <uses-permission android:name="' + permission + '" />');
+      '<manifest$1>\n    <uses-permission android:name="' + permission + '" />');
   }
 }
 fs.writeFileSync(manifestFile, manifest);
