@@ -168,7 +168,7 @@ fs.writeFileSync('app/www/gamebridge.js',
 
 const indexFile = 'app/www/index.html';
 let html = fs.readFileSync(indexFile, 'utf8');
-if (!/<head(?:\\s|>)/i.test(html)) throw new Error('The game index.html must contain a <head> element for the Android bridge scripts.');
+if (!/<head(?:\s|>)/i.test(html)) throw new Error('The game index.html must contain a <head> element for the Android bridge scripts.');
 if (!html.includes('startio-adapter.js')) {
   html = html.replace(/<head([^>]*)>/i,
     '<head$1>\\n<script src="./startio-adapter.js"></script>\\n<script src="./gamebridge.js"></script>');
@@ -186,10 +186,10 @@ const gradleFile = path.join(androidApp, 'build.gradle');
 if (!fs.existsSync(gradleFile)) throw new Error('Expected app/android/app/build.gradle was not generated.');
 let gradle = fs.readFileSync(gradleFile, 'utf8');
 if (!gradle.includes('dependencies')) throw new Error('Could not find dependencies block in generated Android app/build.gradle.');
-if (/com\\.startapp:inapp-sdk/.test(gradle)) {
-  gradle = gradle.replace(/com\\.startapp:inapp-sdk:[^'"]+/, 'com.startapp:inapp-sdk:5.5.2');
+if (/com\.startapp:inapp-sdk/.test(gradle)) {
+  gradle = gradle.replace(/com\.startapp:inapp-sdk:[^'"]+/, 'com.startapp:inapp-sdk:5.5.2');
 } else {
-  gradle = gradle.replace(/dependencies\\s*\\{/, (match) =>
+  gradle = gradle.replace(/dependencies\s*\\{/, (match) =>
     match + "\\n    implementation 'com.startapp:inapp-sdk:5.5.2'"
   );
 }
